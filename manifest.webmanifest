@@ -1,0 +1,26 @@
+{
+  "name": "Platen — Paper & Ink",
+  "short_name": "Platen",
+  "description": "1930년대 클래식 기계식 타자기 경험을 그대로 담은 감성 타자기 앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1c1b19",
+  "theme_color": "#1c1b19",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

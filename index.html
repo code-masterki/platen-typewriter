@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Platen — Paper &amp; Ink</title>
+
+  <!-- iOS Safari PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Platen" />
+  <meta name="theme-color" content="#1c1b19" />
+  <meta name="description" content="1930년대 클래식 기계식 타자기 경험을 그대로 담은 감성 타자기 앱" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-machine="black-enamel" data-paper="bond" data-font="pica" data-curved="true" data-lamp="false">
+  <!-- Night Writing Desk Lamp Overlay -->
+  <div class="lamp-overlay" id="lampOverlay" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Top Vintage Machine Header -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <button type="button" class="icon-btn" id="openNotesBtn" aria-label="문서함 열기" title="문서함">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span class="btn-label">문서함</span>
+        </button>
+        <div class="note-meta">
+          <button type="button" class="note-title-btn" id="renameNoteBtn" title="제목 변경">
+            <span id="activeNoteTitle">무제 원고</span>
+          </button>
+          <span class="note-stats" id="noteStats">0자 · 1행</span>
+        </div>
+      </div>
+
+      <div class="top-bar-right">
+        <button type="button" class="icon-btn" id="lampBtn" aria-label="야간 스탠드 조명" title="야간 조명">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18h6M10 22h4M12 2v2M4.93 4.93l1.41 1.41M2 12h2M20 12h2M17.66 6.34l1.41-1.41"/>
+            <path d="M8 12a4 4 0 1 1 8 0c0 1.5-.8 2.8-2 3.5V16H10v-.5c-1.2-.7-2-2-2-3.5z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="soundBtn" aria-label="타자기 소리 켜기/끄기" title="소리 켜기/끄기">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="타자기 설정" title="타자기 설정">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn accent-pill" id="installGuideBtn" aria-label="아이폰 설치 안내" title="아이폰 설치 안내">
+          <span>iPhone 설치</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mechanical Typewriter Stage -->
+    <main class="desk-stage" id="deskStage">
+      <!-- Carriage & Platen Assembly -->
+      <div class="carriage-assembly" id="carriageAssembly">
+        <!-- Return Lever -->
+        <button type="button" class="return-lever" id="leverBtn" aria-label="캐리지 리턴 레버 (줄바꿈)" title="캐리지 리턴 (Enter)">
+          <span class="lever-arm"></span>
+          <span class="lever-paddle">↵</span>
+        </button>
+
+        <!-- Paper Sheet Viewport -->
+        <div class="paper-viewport" id="paperViewport">
+          <div class="paper-sheet" id="paperSheet" tabindex="0" role="textbox" aria-multiline="true" aria-label="타자기 원고지">
+            <div class="paper-margin-line" id="paperMarginLine" aria-hidden="true"></div>
+            <div class="paper-lines" id="paperLines"></div>
+            <div class="typebar-guide" id="typebarGuide" aria-hidden="true">
+              <div class="typebar-fork"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Platen Roller Bar -->
+        <div class="platen-bar" aria-hidden="true">
+          <div class="platen-knob left"></div>
+          <div class="platen-roller">
+            <div class="paper-bail">
+              <span class="bail-wheel"></span>
+              <span class="bail-wheel"></span>
+            </div>
+            <div class="scale-ruler" id="scaleRuler"></div>
+          </div>
+          <div class="platen-knob right"></div>
+          <div class="margin-bell-badge" id="bellBadge" title="마진 벨">🔔</div>
+        </div>
+      </div>
+
+      <!-- Margin Lock Banner (Purist Mode) -->
+      <div class="margin-lock-toast hidden" id="marginLockToast">
+        마진 도달 — <strong>↵ 줄바꿈</strong> 또는 <strong>Enter</strong>를 눌러 캐리지를 되돌리세요
+      </div>
+
+      <!-- Hidden Native Input Bridge for iOS / Korean IME / Desktop Keyboard -->
+      <textarea
+        id="hiddenInput"
+        class="hidden-input"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-hidden="true"
+      ></textarea>
+    </main>
+
+    <!-- Bottom Tactile Control Strip (Stays above iPhone keyboard) -->
+    <footer class="tactile-bar" id="tactileBar">
+      <div class="tactile-group">
+        <button type="button" class="mech-btn return-btn" id="carriageReturnBtn">
+          <span class="mech-key-cap">↵</span>
+          <span>줄바꿈</span>
+        </button>
+
+        <button type="button" class="mech-btn" id="ribbonToggleBtn" title="잉크 리본 색상 전환">
+          <span class="ribbon-swatch" id="ribbonSwatch"></span>
+          <span id="ribbonLabel">검정 리본</span>
+        </button>
+
+        <button type="button" class="mech-btn" id="modeToggleBtn" title="타이핑 모드 전환">
+          <span class="mode-dot" id="modeDot"></span>
+          <span id="modeLabel">편리 모드</span>
+        </button>
+      </div>
+
+      <div class="tactile-group">
+        <button type="button" class="mech-btn focus-kb-btn" id="focusKeyboardBtn">
+          <span>⌨️ 입력</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Notes Box Dialog -->
+  <dialog class="platen-dialog" id="notesDialog">
+    <div class="dialog-header">
+      <h2>원고 보관함 (Box &amp; Rail)</h2>
+      <button type="button" class="dialog-close" data-close="notesDialog" aria-label="닫기">✕</button>
+    </div>
+    <div class="dialog-body">
+      <div class="notes-toolbar">
+        <input type="search" id="notesSearchInput" class="dialog-input" placeholder="원고 검색..." />
+        <button type="button" class="primary-btn" id="newNoteBtn">+ 새 용지</button>
+      </div>
+      <ul class="notes-list" id="notesList"></ul>
+      <div class="export-row">
+        <button type="button" class="secondary-btn" id="exportTxtBtn">TXT 저장</button>
+        <button type="button" class="secondary-btn" id="copyTextBtn">전체 복사</button>
+        <button type="button" class="secondary-btn" id="printBtn">인쇄 / PDF</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog class="platen-dialog" id="settingsDialog">
+    <div class="dialog-header">
+      <h2>타자기 설정</h2>
+      <button type="button" class="dialog-close" data-close="settingsDialog" aria-label="닫기">✕</button>
+    </div>
+    <div class="dialog-body settings-grid">
+      <div class="setting-group">
+        <label>타자기 모델 (바디 컬러)</label>
+        <div class="chip-row" data-setting="machine">
+          <button type="button" class="chip" data-val="black-enamel">블랙 에나멜</button>
+          <button type="button" class="chip" data-val="seafoam">스위스 씨폼</button>
+          <button type="button" class="chip" data-val="pop-red">팝 레드</button>
+          <button type="button" class="chip" data-val="royal-blue">로얄 블루</button>
+          <button type="button" class="chip" data-val="matte-office">매트 오피스</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>용지 재질</label>
+        <div class="chip-row" data-setting="paper">
+          <button type="button" class="chip" data-val="bond">본드 크림</button>
+          <button type="button" class="chip" data-val="laid">아이보리 레이드</button>
+          <button type="button" class="chip" data-val="onionskin">어니언스킨</button>
+          <button type="button" class="chip" data-val="ledger">원고 괘선지</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>활자체</label>
+        <div class="chip-row" data-setting="font">
+          <button type="button" class="chip" data-val="pica">인키 피카</button>
+          <button type="button" class="chip" data-val="elite">파인 엘리트</button>
+          <button type="button" class="chip" data-val="manuscript">매뉴스크립트</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label>잉크 상태 &amp; 용지 곡률</label>
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="tiredRibbonToggle" />
+            <span>오래된 리본 (빈티지 흐린 잉크)</span>
+          </label>
+          <label class="switch-label">
+            <input type="checkbox" id="curvedPaperToggle" checked />
+            <span>원통형 곡면 용지 음영</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label for="volumeSlider">타자기 소리 음량</label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="85" />
+      </div>
+
+      <div class="setting-group">
+        <label for="lineCharsSlider">한 줄 글자 수 (마진 폭: <span id="lineCharsVal">44</span>자)</label>
+        <input type="range" id="lineCharsSlider" min="28" max="68" value="44" />
+      </div>
+    </div>
+  </dialog>
+
+  <!-- iPhone Install Guide Dialog -->
+  <dialog class="platen-dialog" id="installDialog">
+    <div class="dialog-header">
+      <h2>아이폰(iPhone) 앱으로 설치하기</h2>
+      <button type="button" class="dialog-close" data-close="installDialog" aria-label="닫기">✕</button>
+    </div>
+    <div class="dialog-body install-steps">
+      <p class="install-intro">
+        이 앱은 <strong>PWA(프로그레시브 웹 앱)</strong>로 제작되어 별도의 앱스토어 없이 Safari에서 바로 아이폰 홈 화면에 앱처럼 설치하고 오프라인에서도 사용할 수 있습니다.
+      </p>
+      <ol class="step-list">
+        <li>
+          <strong>1단계 — Safari로 열기</strong>
+          <span>아이폰의 <strong>Safari</strong> 브라우저에서 이 앱의 HTTPS 주소로 접속하세요. (크롬이나 카카오톡 인앱 브라우저에서는 설치 메뉴가 보이지 않을 수 있습니다.)</span>
+        </li>
+        <li>
+          <strong>2단계 — 공유 버튼 누르기</strong>
+          <span>화면 하단(또는 상단) 가운데에 있는 <strong>공유 아이콘(네모 위로 화살표 ⬆️)</strong>을 탭하세요.</span>
+        </li>
+        <li>
+          <strong>3단계 — 홈 화면에 추가</strong>
+          <span>메뉴를 아래로 내려 <strong>“홈 화면에 추가”</strong>를 누르고 오른쪽 상단의 <strong>“추가”</strong>를 탭하면 아이폰 홈 화면에 Platen 아이콘이 설치됩니다.</span>
+        </li>
+      </ol>
+      <div class="install-note">
+        💡 <strong>소리 팁:</strong> 아이폰 측면 무음 스위치가 켜져 있으면 웹 오디오가 작아지거나 꺼질 수 있으니, 무음 모드를 해제하고 사용하세요.
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
